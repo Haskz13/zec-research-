@@ -69,10 +69,13 @@ class BaseIndicator(ABC):
 
         Args:
             name: Indicator name for identification
-            params: Indicator-specific parameters
+            params: Indicator-specific parameters (merged with defaults)
         """
         self.name = name
-        self.params = params or self.get_default_params()
+        defaults = self.get_default_params()
+        if params:
+            defaults.update(params)
+        self.params = defaults
         self._validate_params()
 
     def _validate_params(self) -> None:

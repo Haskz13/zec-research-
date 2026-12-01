@@ -189,10 +189,13 @@ class BacktestEngine:
             current_time = df.index[i]
 
             # Calculate current equity
-            if position != 0:
-                # Mark-to-market
-                pnl = position_size * (current_price - entry_price) * position
+            if position == 1:
+                # Long position: equity = cash + position value
                 current_equity = cash + position_size * current_price
+            elif position == -1:
+                # Short position: equity = cash + unrealized P&L
+                # (cash remains unchanged when entering short, profit when price drops)
+                current_equity = cash + position_size * (entry_price - current_price)
             else:
                 current_equity = cash
 
@@ -280,8 +283,9 @@ class BacktestEngine:
         # Calculate returns
         returns = equity.pct_change().fillna(0)
 
-        # Benchmark (buy and hold)
-        benchmark = prices.pct_change().fillna(0)
+        # Benchmark (buy and hold) - pass raw prices for comparison
+        benchmark = prices.copy()
+        benchmark_returns = prices.pct_change().fillna(0)
 
         # Create trades DataFrame
         trades_df = pd.DataFrame(trades) if trades else pd.DataFrame()
@@ -297,7 +301,7 @@ class BacktestEngine:
             returns=returns,
             trades=trades_df,
             metrics=metrics,
-            benchmark_returns=benchmark
+            benchmark_returns=benchmark_returns
         )
 
     def _apply_slippage(self, price: float, side: str) -> float:

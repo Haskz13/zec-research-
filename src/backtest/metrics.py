@@ -206,12 +206,17 @@ class MetricsCalculator:
         annualized = (1 + total_return) ** (1 / years) - 1
 
         # Buy and hold comparison
-        buy_hold_return = 0
+        buy_hold_return = 0.0
         if benchmark is not None and len(benchmark) > 0:
-            buy_hold_return = (benchmark.iloc[-1] / benchmark.iloc[0]) - 1
+            start_val = benchmark.iloc[0]
+            end_val = benchmark.iloc[-1]
+            if start_val > 0:
+                buy_hold_return = (end_val / start_val) - 1
+            else:
+                buy_hold_return = 0.0
 
         # Monthly returns
-        monthly_returns = returns.resample("M").sum() if hasattr(returns.index, 'to_period') else returns
+        monthly_returns = returns.resample("ME").sum() if hasattr(returns.index, 'to_period') else returns
 
         return ReturnMetrics(
             total_return_pct=total_return * 100,
